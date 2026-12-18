@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Runway — Startup Cash Runway Calculator</title>
+<style>
+  :root {
+    /* Dark theme palette */
+    --bg: #0b0f17;
+    --bg-2: #0f1522;
+    --card: #131a28;
+    --card-2: #182033;
+    --text: #e6ecf5;
+    --text-dim: #aab4c5;
+    --muted: #7a8699;
+    --muted-2: #5b6578;
+    --border: #1f2838;
+    --border-strong: #2a3449;
+    --accent: #5b8cff;
+    --accent-hover: #7aa0ff;
+    --accent-soft: #1a2440;
+
+    --green-bg: rgba(34, 197, 94, 0.12);
+    --green-text: #4ade80;
+    --green-border: rgba(34, 197, 94, 0.35);
+
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --amber-text: #fbbf24;
+    --amber-border: rgba(245, 158, 11, 0.35);
+
+    --red-bg: rgba(239, 68, 68, 0.12);
+    --red-text: #f87171;
+    --red-border: rgba(239, 68, 68, 0.35);
+
+    --blue-bg: rgba(91, 140, 255, 0.12);
+    --blue-text: #93b4ff;
+    --blue-border: rgba(91, 140, 255, 0.35);
+
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,0.08), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(74,222,128,0.05), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+  }
+
+  /* ---------- Header ---------- */
+  header.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .logo {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #5b8cff, #7aa0ff);
+    display: flex; align-items: center; justify-content: center;
+    color: #0b0f17; font-weight: 800; font-size: 16px;
+    box-shadow: 0 6px 20px rgba(91,140,255,0.35);
+  }
+  .brand h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; color: var(--text); }
+  .brand .tag { color: var(--muted); font-size: 13.5px; }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .page { padding: 20px 14px 40px; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), var(--card-2));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card-header h2 {
+    font-size: 12px;
+    margin: 0;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Currency selector (custom, not native <select>) ---------- */
+  .cur-dropdown {
+    position: relative;
+    font-size: 13px;
+  }
+  .cur-trigger {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 30px 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-2);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    min-width: 92px;
+  }
+  .cur-trigger::after {
+    content: '';
+    position: absolute;
+    right: 10px; top: 50%;
+    width: 10px; height: 6px;
+    transform: translateY(-50%);
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='none' stroke='%237a8699' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M1 1l4 4 4-4'/></svg>") no-repeat center;
+    transition: transform 0.15s;
+    transform-origin: center;
+  }
+  .cur-dropdown.open .cur-trigger::after { transform: translateY(-50%) rotate(180deg); }
+  .cur-trigger:hover { border-color: var(--border-strong); }
+  .cur-dropdown.open .cur-trigger,
+  .cur-trigger:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(91,140,255,0.25);
+  }
+  .cur-code { font-weight: 600; letter-spacing: 0.02em; }
+  .cur-sym { color: var(--muted); }
+
+  .cur-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 220px;
+    max-height: 320px;
+    background: #0f1626;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cur-dropdown.open .cur-menu { display: flex; }
+  .cur-search {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+  .cur-search::placeholder { color: var(--muted-2); }
+  .cur-list {
+    overflow-y: auto;
+    max-height: 272px;
+    padding: 4px;
+  }
+  .cur-list::-webkit-scrollbar { width: 10px; }
+  .cur-list::-webkit-scrollbar-thumb { background: #2a3449; border-radius: 10px; border: 2px solid #0f1626; }
+  .cur-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text);
+    user-select: none;
+  }
+  .cur-opt:hover, .cur-opt.active { background: #1a2338; }
+  .cur-opt.selected { background: var(--accent-soft); color: var(--accent-hover); }
+  .cur-opt .cur-opt-code { font-weight: 600; }
+  .cur-opt .cur-opt-sym { color: var(--muted); font-weight: 500; }
+  .cur-opt .cur-opt-check {
+    width: 14px; height: 14px; opacity: 0;
+    color: var(--accent-hover);
+  }
+  .cur-opt.selected .cur-opt-check { opacity: 1; }
+  .cur-empty { padding: 14px; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+  /* ---------- Fields ---------- */
+  .field { margin-bottom: 14px; }
+  .field:last-of-type { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-wrap .prefix,
+  .input-wrap .suffix {
+    position: absolute;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    pointer-events: none;
+    user-select: none;
+  }
+  .input-wrap .prefix { left: 12px; }
+  .input-wrap .suffix { right: 12px; }
+
+  .input-wrap input {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-2);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    font-variant-numeric: tabular-nums;
+  }
+  .input-wrap.has-prefix input { padding-left: var(--pfx-pad, 32px); }
+  .input-wrap.has-suffix input { padding-right: 32px; }
+  .input-wrap input::placeholder { color: #4a5467; }
+  .input-wrap input:hover { border-color: var(--border-strong); }
+  .input-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(91,140,255,0.25);
+    background: #0d1422;
+  }
+  .input-wrap input.invalid {
+    border-color: var(--red-text);
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.18);
+  }
+
+  .field-hint {
+    font-size: 12px;
+    color: var(--muted-2);
+    margin-top: 6px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .btn {
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.secondary {
+    border-color: var(--border);
+    background: var(--card-2);
+    color: var(--text);
+  }
+  .btn.secondary:hover {
+    border-color: var(--border-strong);
+    background: #1d2639;
+  }
+  .btn.ghost { color: var(--text-dim); }
+  .btn.ghost:hover { background: var(--card-2); color: var(--text); }
+  .btn .ico { width: 14px; height: 14px; display: inline-block; }
+
+  /* ---------- Results column ---------- */
+  .results { display: flex; flex-direction: column; gap: 16px; }
+
+  .hero-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .hero-top .label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .trend-chip {
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #runwayNumber {
+    font-size: 68px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--accent);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  #runwayNumber.profitable { color: var(--green-text); font-size: 52px; }
+  #runwayNumber.warn { color: var(--amber-text); }
+  #runwayNumber.crit { color: var(--red-text); }
+  #runwayUnit {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 500;
+    padding-bottom: 6px;
+  }
+  @media (max-width: 500px) {
+    #runwayNumber { font-size: 54px; }
+    #runwayNumber.profitable { font-size: 40px; }
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+  }
+  @media (max-width: 500px) { .stats { grid-template-columns: 1fr; } }
+  .stat {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat .k {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .stat .v {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .v.good { color: var(--green-text); }
+  .stat .v.bad  { color: var(--red-text); }
+
+  .verdict {
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 14px;
+  }
+  .verdict .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(255,255,255,0.03); }
+  .verdict.green  { background: var(--green-bg);  color: var(--green-text);  border-color: var(--green-border); }
+  .verdict.green .dot  { background: var(--green-text); box-shadow: 0 0 10px rgba(74,222,128,0.6); }
+  .verdict.amber  { background: var(--amber-bg);  color: var(--amber-text);  border-color: var(--amber-border); }
+  .verdict.amber .dot  { background: var(--amber-text); box-shadow: 0 0 10px rgba(251,191,36,0.6); }
+  .verdict.red    { background: var(--red-bg);    color: var(--red-text);    border-color: var(--red-border); }
+  .verdict.red .dot    { background: var(--red-text); box-shadow: 0 0 10px rgba(248,113,113,0.6); }
+  .verdict.blue   { background: var(--blue-bg);   color: var(--blue-text);   border-color: var(--blue-border); }
+  .verdict.blue .dot   { background: var(--blue-text); box-shadow: 0 0 10px rgba(147,180,255,0.5); }
+
+  /* ---------- Chart card ---------- */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 300px;
+  }
+  @media (max-width: 500px) { .chart-wrap { height: 240px; } }
+  #chart { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .chart-tip {
+    position: absolute;
+    pointer-events: none;
+    background: #050811;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transform: translate(-50%, -115%);
+    opacity: 0;
+    transition: opacity 0.1s;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    z-index: 5;
+  }
+  .chart-tip .tip-month { color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px; }
+  .chart-tip.visible { opacity: 1; }
+
+  /* ---------- Footer ---------- */
+  footer.foot {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--muted-2);
+    font-size: 12px;
+  }
+  footer.foot kbd {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="brand">
+      <div class="logo">R</div>
+      <div>
+        <h1>Runway</h1>
+        <div class="tag">A fast cash-runway gut-check for founders.</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- ============== INPUT PANEL ============== -->
+      <section class="card" aria-label="Inputs">
+        <div class="card-header">
+          <h2>Your numbers</h2>
+          <div class="cur-dropdown" id="curDropdown">
+            <button type="button" class="cur-trigger" id="curTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Select currency">
+              <span class="cur-code" id="curTriggerCode">USD</span>
+              <span class="cur-sym" id="curTriggerSym">$</span>
+            </button>
+            <div class="cur-menu" id="curMenu" role="listbox">
+              <input type="text" id="curSearch" class="cur-search" placeholder="Search currencies…" autocomplete="off" />
+              <div class="cur-list" id="curList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cash">Cash in bank</label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix cur-symbol">$</span>
+            <input type="text" id="cash" inputmode="decimal" autocomplete="off" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="expenses">Monthly expenses (burn)</label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix cur-symbol">$</span>
+            <input type="text" id="expenses" inputmode="decimal" autocomplete="off" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="revenue">Monthly revenue</label>
+          <div class="input-wrap has-prefix">
+            <span class="prefix cur-symbol">$</span>
+            <input type="text" id="revenue" inputmode="decimal" autocomplete="off" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="growth">Expected monthly revenue growth</label>
+          <div class="input-wrap has-suffix">
+            <input type="text" id="growth" inputmode="decimal" autocomplete="off" placeholder="0" />
+            <span class="suffix">%</span>
+          </div>
+          <div class="field-hint">Typical SaaS: 3–10% month-over-month.</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn secondary" id="resetBtn" type="button" title="Load sample numbers">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Load example
+          </button>
+          <button class="btn ghost" id="clearBtn" type="button" title="Clear all fields">Clear</button>
+        </div>
+      </section>
+
+      <!-- ============== RESULTS ============== -->
+      <section class="results">
+        <div class="card" id="heroCard">
+          <div class="hero-top">
+            <span class="label">Runway</span>
+            <span class="trend-chip" id="asOfChip">Live</span>
+          </div>
+          <div class="hero">
+            <span id="runwayNumber">—</span>
+            <span id="runwayUnit">months</span>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="k">Net monthly burn</div>
+              <div class="v" id="netBurnValue">—</div>
+            </div>
+            <div class="stat">
+              <div class="k">Break-even month</div>
+              <div class="v" id="breakEvenValue">—</div>
+            </div>
+          </div>
+
+          <div class="verdict blue" id="verdict">
+            <span class="dot"></span>
+            <span id="verdictText">Enter your numbers to see your verdict.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Cash balance · next 24 months</h2>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg id="chart" preserveAspectRatio="none"></svg>
+            <div class="chart-tip" id="chartTip"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      Nothing is saved or sent anywhere — it all runs in your browser. Press <kbd>⌘K</kbd> to focus the first field.
+    </footer>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // Currency catalog
+  // ============================================================
+  const CURRENCIES = {
+    USD: { symbol: '$',    locale: 'en-US' },
+    EUR: { symbol: '€',    locale: 'de-DE' },
+    GBP: { symbol: '£',    locale: 'en-GB' },
+    JPY: { symbol: '¥',    locale: 'ja-JP' },
+    CNY: { symbol: '¥',    locale: 'zh-CN' },
+    INR: { symbol: '₹',    locale: 'en-IN' },
+    AUD: { symbol: 'A$',   locale: 'en-AU' },
+    CAD: { symbol: 'C$',   locale: 'en-CA' },
+    CHF: { symbol: 'CHF',  locale: 'de-CH' },
+    SGD: { symbol: 'S$',   locale: 'en-SG' },
+    HKD: { symbol: 'HK$',  locale: 'en-HK' },
+    NZD: { symbol: 'NZ$',  locale: 'en-NZ' },
+    SEK: { symbol: 'kr',   locale: 'sv-SE' },
+    NOK: { symbol: 'kr',   locale: 'nb-NO' },
+    DKK: { symbol: 'kr',   locale: 'da-DK' },
+    KRW: { symbol: '₩',    locale: 'ko-KR' },
+    BRL: { symbol: 'R$',   locale: 'pt-BR' },
+    MXN: { symbol: 'MX$',  locale: 'es-MX' },
+    ZAR: { symbol: 'R',    locale: 'en-ZA' },
+    AED: { symbol: 'د.إ',  locale: 'en-AE' },
+    SAR: { symbol: '﷼',    locale: 'en-SA' },
+    TRY: { symbol: '₺',    locale: 'tr-TR' },
+    RUB: { symbol: '₽',    locale: 'ru-RU' },
+    PLN: { symbol: 'zł',   locale: 'pl-PL' },
+    IDR: { symbol: 'Rp',   locale: 'id-ID' },
+    THB: { symbol: '฿',    locale: 'th-TH' },
+    MYR: { symbol: 'RM',   locale: 'ms-MY' },
+    PHP: { symbol: '₱',    locale: 'en-PH' },
+    VND: { symbol: '₫',    locale: 'vi-VN' },
+    NGN: { symbol: '₦',    locale: 'en-NG' },
+    EGP: { symbol: 'E£',   locale: 'ar-EG' },
+  };
+
+  const STORAGE_KEY = 'runway.state.v1';
+  const SAMPLE = { cash: 2000000, expenses: 350000, revenue: 120000, growth: 8 };
+
+  // ============================================================
+  // Elements
+  // ============================================================
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    cash: $('cash'), expenses: $('expenses'), revenue: $('revenue'), growth: $('growth'),
+    reset: $('resetBtn'), clear: $('clearBtn'),
+    curDropdown: $('curDropdown'),
+    curTrigger: $('curTrigger'),
+    curTriggerCode: $('curTriggerCode'),
+    curTriggerSym: $('curTriggerSym'),
+    curMenu: $('curMenu'),
+    curList: $('curList'),
+    curSearch: $('curSearch'),
+    runwayNumber: $('runwayNumber'),
+    runwayUnit: $('runwayUnit'),
+    netBurn: $('netBurnValue'),
+    breakEven: $('breakEvenValue'),
+    verdict: $('verdict'),
+    verdictText: $('verdictText'),
+    asOfChip: $('asOfChip'),
+    chart: $('chart'),
+    chartWrap: $('chartWrap'),
+    chartTip: $('chartTip'),
+  };
+
+  // ============================================================
+  // State
+  // ============================================================
+  let state = {
+    currency: 'USD',
+    cash: SAMPLE.cash,
+    expenses: SAMPLE.expenses,
+    revenue: SAMPLE.revenue,
+    growth: SAMPLE.growth,
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') Object.assign(state, parsed);
+      }
+    } catch (e) {}
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // ============================================================
+  // Parsing + formatting
+  // ============================================================
+  // Group/decimal separators for the active locale (e.g. en-IN: "," / ".", de-DE: "." / ",")
+  const sepCache = {};
+  function getSeparators() {
+    const meta = CURRENCIES[state.currency] || CURRENCIES.USD;
+    if (sepCache[meta.locale]) return sepCache[meta.locale];
+    let group = ',', decimal = '.';
+    try {
+      const parts = new Intl.NumberFormat(meta.locale).formatToParts(1234567.89);
+      group = (parts.find(p => p.type === 'group') || {}).value || ',';
+      decimal = (parts.find(p => p.type === 'decimal') || {}).value || '.';
+    } catch (e) {}
+    return (sepCache[meta.locale] = { group, decimal });
+  }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  // Parse using the locale's real separators instead of guessing.
+  function parseMoneyInput(raw) {
+    if (raw == null) return NaN;
+    let s = String(raw).trim();
+    if (s === '') return NaN;
+    let mult = 1;
+    const last = s.slice(-1).toLowerCase();
+    if (last === 'k') { mult = 1e3; s = s.slice(0, -1); }
+    else if (last === 'm') { mult = 1e6; s = s.slice(0, -1); }
+    else if (last === 'b') { mult = 1e9; s = s.slice(0, -1); }
+
+    const { group, decimal } = getSeparators();
+    // 1) drop grouping chars (plus any kind of space, which some locales use for grouping)
+    s = s.replace(new RegExp(escapeRe(group), 'g'), '').replace(/[\s\u00a0\u202f]/g, '');
+    // 2) normalise the locale decimal to '.'
+    if (decimal !== '.') s = s.replace(new RegExp(escapeRe(decimal), 'g'), '.');
+    // 3) strip anything else (currency symbols etc.)
+    s = s.replace(/[^\d.\-]/g, '');
+    if (s === '' || s === '-' || s === '.') return NaN;
+    const n = Number(s);
+    if (!isFinite(n)) return NaN;
+    // Cap at 1 trillion — anything beyond is a typo, not a startup balance sheet.
+    return Math.min(n * mult, 1e12);
+  }
+
+  function formatMoneyWithCommas(n) {
+    if (!isFinite(n)) return '';
+    const meta = CURRENCIES[state.currency] || CURRENCIES.USD;
+    return new Intl.NumberFormat(meta.locale, {
+      maximumFractionDigits: 2,
+      useGrouping: true,
+    }).format(n);
+  }
+
+  function formatMoneyWithSymbol(n) {
+    if (!isFinite(n)) return '—';
+    const meta = CURRENCIES[state.currency] || CURRENCIES.USD;
+    const rounded = Math.round(n);
+    const sign = rounded < 0 ? '-' : '';
+    const abs = Math.abs(rounded);
+    try {
+      return sign + new Intl.NumberFormat(meta.locale, {
+        style: 'currency',
+        currency: state.currency,
+        maximumFractionDigits: 0,
+        minimumFractionDigits: 0,
+        currencyDisplay: 'narrowSymbol',
+      }).format(abs);
+    } catch (e) {
+      return sign + meta.symbol + abs.toLocaleString('en-US');
+    }
+  }
+
+  function formatMoneyCompact(v) {
+    const meta = CURRENCIES[state.currency] || CURRENCIES.USD;
+    const sym = meta.symbol;
+    const abs = Math.abs(v);
+    const sign = v < 0 ? '-' : '';
+    let body;
+    if (abs >= 1e12) body = (abs / 1e12).toFixed(1).replace(/\.0$/, '') + 'T';
+    else if (abs >= 1e9) body = (abs / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
+    else if (abs >= 1e6) body = (abs / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    else if (abs >= 1e3) body = (abs / 1e3).toFixed(abs >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'k';
+    else body = Math.round(abs).toString();
+    return sign + sym + body;
+  }
+
+  // ============================================================
+  // Currency / prefix
+  // ============================================================
+  function applyCurrency(code) {
+    state.currency = CURRENCIES[code] ? code : 'USD';
+    const meta = CURRENCIES[state.currency];
+    // Update trigger label
+    els.curTriggerCode.textContent = state.currency;
+    els.curTriggerSym.textContent = meta.symbol;
+    // Update input prefixes
+    document.querySelectorAll('.cur-symbol').forEach(el => { el.textContent = meta.symbol; });
+    const pad = Math.max(30, 16 + meta.symbol.length * 8) + 'px';
+    document.querySelectorAll('.input-wrap.has-prefix').forEach(el => {
+      el.style.setProperty('--pfx-pad', pad);
+    });
+    syncInputsFromState();
+  }
+
+  // ===== Custom currency dropdown =====
+  let curDropdownOpen = false;
+  let curFilteredCodes = Object.keys(CURRENCIES);
+  let curActiveIdx = 0;
+
+  function renderCurList() {
+    const q = els.curSearch.value.trim().toLowerCase();
+    curFilteredCodes = Object.keys(CURRENCIES).filter(code => {
+      if (!q) return true;
+      return code.toLowerCase().includes(q) || CURRENCIES[code].symbol.toLowerCase().includes(q);
+    });
+    els.curList.innerHTML = '';
+    if (!curFilteredCodes.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cur-empty';
+      empty.textContent = 'No currencies match.';
+      els.curList.appendChild(empty);
+      return;
+    }
+    curFilteredCodes.forEach((code, i) => {
+      const meta = CURRENCIES[code];
+      const row = document.createElement('div');
+      row.className = 'cur-opt';
+      if (code === state.currency) row.classList.add('selected');
+      if (i === curActiveIdx) row.classList.add('active');
+      row.setAttribute('role', 'option');
+      row.dataset.code = code;
+      row.innerHTML = `
+        <span><span class="cur-opt-code">${code}</span> <span class="cur-opt-sym">${meta.symbol}</span></span>
+        <svg class="cur-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      `;
+      row.addEventListener('mouseenter', () => {
+        curActiveIdx = i;
+        updateActiveRow();
+      });
+      row.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // keep focus on search for next search
+        selectCurrency(code);
+      });
+      els.curList.appendChild(row);
+    });
+  }
+
+  function updateActiveRow() {
+    const rows = els.curList.querySelectorAll('.cur-opt');
+    rows.forEach((r, i) => r.classList.toggle('active', i === curActiveIdx));
+    const active = rows[curActiveIdx];
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openCurDropdown() {
+    if (curDropdownOpen) return;
+    curDropdownOpen = true;
+    els.curDropdown.classList.add('open');
+    els.curTrigger.setAttribute('aria-expanded', 'true');
+    els.curSearch.value = '';
+    // Place cursor on current selection
+    curActiveIdx = Math.max(0, Object.keys(CURRENCIES).indexOf(state.currency));
+    renderCurList();
+    setTimeout(() => els.curSearch.focus(), 0);
+    // Scroll selected into view
+    setTimeout(() => {
+      const sel = els.curList.querySelector('.cur-opt.selected');
+      if (sel) sel.scrollIntoView({ block: 'center' });
+    }, 0);
+  }
+
+  function closeCurDropdown() {
+    if (!curDropdownOpen) return;
+    curDropdownOpen = false;
+    els.curDropdown.classList.remove('open');
+    els.curTrigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function selectCurrency(code) {
+    applyCurrency(code);
+    saveState();
+    render();
+    closeCurDropdown();
+    els.curTrigger.focus();
+  }
+
+  // ============================================================
+  // Input ↔ state sync
+  // ============================================================
+  function syncInputsFromState() {
+    els.cash.value     = isFinite(state.cash)     ? formatMoneyWithCommas(state.cash)     : '';
+    els.expenses.value = isFinite(state.expenses) ? formatMoneyWithCommas(state.expenses) : '';
+    els.revenue.value  = isFinite(state.revenue)  ? formatMoneyWithCommas(state.revenue)  : '';
+    els.growth.value   = isFinite(state.growth)   ? String(state.growth)                   : '';
+  }
+
+  function handleMoneyInput(el, key) {
+    const raw = el.value;
+    const parsed = parseMoneyInput(raw);
+    state[key] = parsed;
+
+    // Skip re-formatting ONLY when the user is actively typing a decimal portion.
+    // We detect this by finding a decimal separator (the LAST '.' or ',' when it
+    // isn't being used as a thousands grouper) followed by digits.
+    // Heuristic: input contains a '.' (any locale) OR a lone ',' not followed by
+    // exactly 3 digits — that's a decimal they're editing.
+    // Only the locale's real decimal separator counts as "typing a decimal".
+    // Group separators (e.g. the comma in en-IN "1,00,000") never pause formatting.
+    const { decimal } = getSeparators();
+    const inDecimalEdit = raw.indexOf(decimal) !== -1;
+
+    if (isFinite(parsed) && !inDecimalEdit) {
+      const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+      const digitsBefore = (raw.slice(0, caret).match(/\d/g) || []).length;
+      const formatted = formatMoneyWithCommas(parsed);
+      el.value = formatted;
+      // Place caret after the Nth digit in the new formatted string
+      let seen = 0, pos = 0;
+      if (digitsBefore === 0) pos = 0;
+      else {
+        pos = formatted.length;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) {
+            seen++;
+            if (seen === digitsBefore) { pos = i + 1; break; }
+          }
+        }
+      }
+      try { el.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    saveState();
+    render();
+  }
+
+  function handleGrowthInput(el) {
+    const raw = el.value.replace(/[^\d.\-]/g, '');
+    const n = (raw === '' || raw === '-') ? NaN : Number(raw);
+    let clamped = n;
+    if (isFinite(n)) {
+      if (n > 100) clamped = 100;
+      if (n < -50) clamped = -50;
+    }
+    state.growth = clamped;
+    if (isFinite(clamped) && clamped !== n) el.value = String(clamped);
+    saveState();
+    render();
+  }
+
+  // ============================================================
+  // Simulation
+  // ============================================================
+  function simulate({ cash, expenses, revenue, growthPct }) {
+    const g = growthPct / 100;
+    const initialNet = expenses - revenue;
+    const profitable = initialNet <= 0 && growthPct >= 0;
+
+    const balances = [cash];
+    let bal = cash;
+    let rev = revenue;
+    let runwayMonths = profitable ? Infinity : null;
+    let breakEvenMonth = revenue >= expenses ? 0 : null;
+
+    const MONTHS = 36;
+    for (let m = 1; m <= MONTHS; m++) {
+      if (m > 1) rev = rev * (1 + g);
+      const net = expenses - rev;
+      const prevBal = bal;
+      bal = bal - net;
+      balances.push(bal);
+
+      if (breakEvenMonth === null && rev >= expenses) breakEvenMonth = m;
+
+      if (runwayMonths === null && bal <= 0) {
+        if (prevBal > 0) {
+          const frac = prevBal / (prevBal - bal);
+          runwayMonths = (m - 1) + frac;
+        } else {
+          runwayMonths = m;
+        }
+      }
+    }
+
+    if (runwayMonths === null) runwayMonths = profitable ? Infinity : 36.0001;
+    return { balances, runwayMonths, breakEvenMonth, profitable };
+  }
+
+  // ============================================================
+  // SVG Chart (zero deps)
+  // ============================================================
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  let chartState = { points: [], w: 0, h: 0, pad: { t: 16, r: 14, b: 26, l: 54 }, series: [], yMin: 0, yMax: 0, color: '#5b8cff' };
+
+  function renderChart(balances, color) {
+    const svg = els.chart;
+    const wrap = els.chartWrap;
+    const rect = wrap.getBoundingClientRect();
+    const w = Math.max(320, rect.width);
+    const h = Math.max(200, rect.height);
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+
+    // Clear
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    if (!balances || !balances.length) {
+      chartState.points = [];
+      return;
+    }
+
+    const series = balances.slice(0, 25);
+    const pad = { t: 16, r: 14, b: 26, l: 54 };
+    const plotW = w - pad.l - pad.r;
+    const plotH = h - pad.t - pad.b;
+
+    const minVal = Math.min(0, ...series);
+    const maxVal = Math.max(0, ...series);
+    const span = (maxVal - minVal) || 1;
+    // Add 8% headroom top & bottom
+    const yMin = minVal - span * 0.08;
+    const yMax = maxVal + span * 0.08;
+    const yRange = (yMax - yMin) || 1;
+
+    const xOf = (i) => pad.l + (i / (series.length - 1)) * plotW;
+    const yOf = (v) => pad.t + (1 - (v - yMin) / yRange) * plotH;
+
+    // --- Gridlines + y labels (5 ticks) ---
+    const niceTicks = computeNiceTicks(yMin, yMax, 5);
+    const gridGroup = document.createElementNS(SVG_NS, 'g');
+    niceTicks.forEach(t => {
+      const y = yOf(t);
+      if (y < pad.t - 1 || y > h - pad.b + 1) return;
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', pad.l);
+      line.setAttribute('x2', w - pad.r);
+      line.setAttribute('y1', y);
+      line.setAttribute('y2', y);
+      line.setAttribute('stroke', t === 0 ? '#2a3449' : '#1a2233');
+      line.setAttribute('stroke-width', t === 0 ? '1' : '1');
+      line.setAttribute('stroke-dasharray', t === 0 ? '' : '2 4');
+      gridGroup.appendChild(line);
+
+      const label = document.createElementNS(SVG_NS, 'text');
+      label.setAttribute('x', pad.l - 8);
+      label.setAttribute('y', y + 4);
+      label.setAttribute('text-anchor', 'end');
+      label.setAttribute('fill', '#7a8699');
+      label.setAttribute('font-size', '11');
+      label.setAttribute('font-family', 'inherit');
+      label.textContent = formatMoneyCompact(t);
+      gridGroup.appendChild(label);
+    });
+    svg.appendChild(gridGroup);
+
+    // --- X-axis labels (every ~3 months) ---
+    const xGroup = document.createElementNS(SVG_NS, 'g');
+    for (let i = 0; i < series.length; i += 3) {
+      const label = document.createElementNS(SVG_NS, 'text');
+      label.setAttribute('x', xOf(i));
+      label.setAttribute('y', h - 8);
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('fill', '#7a8699');
+      label.setAttribute('font-size', '11');
+      label.setAttribute('font-family', 'inherit');
+      label.textContent = i === 0 ? 'Now' : `M${i}`;
+      xGroup.appendChild(label);
+    }
+    svg.appendChild(xGroup);
+
+    // --- Area fill ---
+    const zeroY = Math.max(pad.t, Math.min(h - pad.b, yOf(0)));
+    const linePath = series.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(2)} ${yOf(v).toFixed(2)}`).join(' ');
+    const areaPath =
+      `M ${xOf(0).toFixed(2)} ${zeroY.toFixed(2)} ` +
+      series.map((v, i) => `L ${xOf(i).toFixed(2)} ${yOf(v).toFixed(2)}`).join(' ') +
+      ` L ${xOf(series.length - 1).toFixed(2)} ${zeroY.toFixed(2)} Z`;
+
+    // Gradient def
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    const grad = document.createElementNS(SVG_NS, 'linearGradient');
+    const gradId = 'areaGrad';
+    grad.setAttribute('id', gradId);
+    grad.setAttribute('x1', '0'); grad.setAttribute('x2', '0');
+    grad.setAttribute('y1', '0'); grad.setAttribute('y2', '1');
+    const s1 = document.createElementNS(SVG_NS, 'stop');
+    s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', color); s1.setAttribute('stop-opacity', '0.35');
+    const s2 = document.createElementNS(SVG_NS, 'stop');
+    s2.setAttribute('offset', '100%'); s2.setAttribute('stop-color', color); s2.setAttribute('stop-opacity', '0');
+    grad.appendChild(s1); grad.appendChild(s2);
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    const area = document.createElementNS(SVG_NS, 'path');
+    area.setAttribute('d', areaPath);
+    area.setAttribute('fill', `url(#${gradId})`);
+    svg.appendChild(area);
+
+    const line = document.createElementNS(SVG_NS, 'path');
+    line.setAttribute('d', linePath);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', '2.5');
+    line.setAttribute('stroke-linejoin', 'round');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+
+    // Zero-crossing marker: where line hits y=0 between two points
+    for (let i = 1; i < series.length; i++) {
+      if ((series[i - 1] > 0 && series[i] <= 0) || (series[i - 1] < 0 && series[i] >= 0)) {
+        const frac = series[i - 1] / (series[i - 1] - series[i]);
+        const cx = xOf(i - 1) + (xOf(i) - xOf(i - 1)) * frac;
+        const cy = yOf(0);
+        const g = document.createElementNS(SVG_NS, 'g');
+        const vline = document.createElementNS(SVG_NS, 'line');
+        vline.setAttribute('x1', cx); vline.setAttribute('x2', cx);
+        vline.setAttribute('y1', pad.t); vline.setAttribute('y2', h - pad.b);
+        vline.setAttribute('stroke', '#f87171');
+        vline.setAttribute('stroke-dasharray', '3 4');
+        vline.setAttribute('stroke-width', '1');
+        vline.setAttribute('opacity', '0.6');
+        g.appendChild(vline);
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+        dot.setAttribute('r', 4);
+        dot.setAttribute('fill', '#f87171');
+        dot.setAttribute('stroke', '#0b0f17');
+        dot.setAttribute('stroke-width', 2);
+        g.appendChild(dot);
+        svg.appendChild(g);
+        break;
+      }
+    }
+
+    // Hover group (cursor + dot) — created once
+    const hover = document.createElementNS(SVG_NS, 'g');
+    hover.setAttribute('id', 'hoverGroup');
+    hover.setAttribute('style', 'display:none;pointer-events:none;');
+    const cursorLine = document.createElementNS(SVG_NS, 'line');
+    cursorLine.setAttribute('y1', pad.t);
+    cursorLine.setAttribute('y2', h - pad.b);
+    cursorLine.setAttribute('stroke', '#5b6578');
+    cursorLine.setAttribute('stroke-width', '1');
+    cursorLine.setAttribute('stroke-dasharray', '3 3');
+    hover.appendChild(cursorLine);
+    const hoverDot = document.createElementNS(SVG_NS, 'circle');
+    hoverDot.setAttribute('r', 5);
+    hoverDot.setAttribute('fill', color);
+    hoverDot.setAttribute('stroke', '#0b0f17');
+    hoverDot.setAttribute('stroke-width', 2);
+    hover.appendChild(hoverDot);
+    svg.appendChild(hover);
+
+    // Save for hover handler
+    chartState = { points: series.map((v, i) => ({ x: xOf(i), y: yOf(v), v, m: i })), w, h, pad, color };
+  }
+
+  function computeNiceTicks(min, max, count) {
+    const range = max - min;
+    if (range === 0) return [min];
+    const rough = range / (count - 1);
+    const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+    const norm = rough / pow;
+    let step;
+    if (norm < 1.5) step = 1 * pow;
+    else if (norm < 3) step = 2 * pow;
+    else if (norm < 7) step = 5 * pow;
+    else step = 10 * pow;
+    const start = Math.ceil(min / step) * step;
+    const ticks = [];
+    for (let v = start; v <= max + step * 0.0001; v += step) ticks.push(v);
+    return ticks;
+  }
+
+  function onChartMove(e) {
+    if (!chartState.points.length) return;
+    const rect = els.chart.getBoundingClientRect();
+    const scaleX = chartState.w / rect.width;
+    const x = (e.clientX - rect.left) * scaleX;
+
+    // Find nearest point
+    let best = chartState.points[0], bestD = Infinity;
+    for (const p of chartState.points) {
+      const d = Math.abs(p.x - x);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    const hover = els.chart.querySelector('#hoverGroup');
+    if (!hover) return;
+    hover.style.display = '';
+    hover.querySelector('line').setAttribute('x1', best.x);
+    hover.querySelector('line').setAttribute('x2', best.x);
+    const dot = hover.querySelector('circle');
+    dot.setAttribute('cx', best.x);
+    dot.setAttribute('cy', best.y);
+
+    // Tooltip
+    const tip = els.chartTip;
+    tip.innerHTML = `<span class="tip-month">${best.m === 0 ? 'Today' : 'Month ' + best.m}</span>${formatMoneyWithSymbol(best.v)}`;
+    tip.classList.add('visible');
+    // Position in wrap coords
+    const wrapRect = els.chartWrap.getBoundingClientRect();
+    const scaleXBack = rect.width / chartState.w;
+    const tipX = best.x * scaleXBack;
+    const tipY = best.y * (rect.height / chartState.h);
+    tip.style.left = tipX + 'px';
+    tip.style.top = tipY + 'px';
+  }
+  function onChartLeave() {
+    const hover = els.chart.querySelector('#hoverGroup');
+    if (hover) hover.style.display = 'none';
+    els.chartTip.classList.remove('visible');
+  }
+
+  // ============================================================
+  // Render
+  // ============================================================
+  function setVerdict(cls, text) {
+    els.verdict.classList.remove('green', 'amber', 'red', 'blue');
+    els.verdict.classList.add(cls);
+    els.verdictText.textContent = text;
+  }
+
+  let currentColor = '#5b8cff';
+  let lastBalances = [];
+
+  function render() {
+    const { cash, expenses, revenue, growth } = state;
+
+    [els.cash, els.expenses, els.revenue, els.growth].forEach(el => el.classList.remove('invalid'));
+    const bad = [];
+    if (!(cash >= 0))     bad.push(els.cash);
+    if (!(expenses >= 0)) bad.push(els.expenses);
+    if (!(revenue >= 0))  bad.push(els.revenue);
+    if (!isFinite(growth)) bad.push(els.growth);
+    bad.forEach(el => el.classList.add('invalid'));
+
+    if (bad.length) {
+      els.runwayNumber.textContent = '—';
+      els.runwayNumber.classList.remove('profitable', 'warn', 'crit');
+      els.runwayUnit.textContent = 'months';
+      els.runwayUnit.style.display = '';
+      els.netBurn.textContent = '—';
+      els.netBurn.classList.remove('good', 'bad');
+      els.breakEven.textContent = '—';
+      setVerdict('blue', 'Fill in all four fields to see your runway.');
+      lastBalances = [];
+      renderChart([], currentColor);
+      return;
+    }
+
+    const sim = simulate({ cash, expenses, revenue, growthPct: growth });
+    const netNow = expenses - revenue;
+
+    // Net burn stat
+    if (netNow > 0) {
+      els.netBurn.textContent = '-' + formatMoneyWithSymbol(netNow) + ' / mo';
+      els.netBurn.classList.remove('good'); els.netBurn.classList.add('bad');
+    } else if (netNow < 0) {
+      els.netBurn.textContent = '+' + formatMoneyWithSymbol(-netNow) + ' / mo';
+      els.netBurn.classList.remove('bad'); els.netBurn.classList.add('good');
+    } else {
+      els.netBurn.textContent = formatMoneyWithSymbol(0) + ' / mo';
+      els.netBurn.classList.remove('bad', 'good');
+    }
+
+    // Break-even
+    if (sim.breakEvenMonth === 0) els.breakEven.textContent = 'Already there';
+    else if (sim.breakEvenMonth === null) els.breakEven.textContent = 'Not within 36 mo';
+    else els.breakEven.textContent = 'Month ' + sim.breakEvenMonth;
+
+    // Runway headline + verdict
+    els.runwayNumber.classList.remove('profitable', 'warn', 'crit');
+    if (sim.profitable) {
+      els.runwayNumber.textContent = 'Profitable';
+      els.runwayNumber.classList.add('profitable');
+      els.runwayUnit.style.display = 'none';
+      setVerdict('green', 'Profitable — revenue covers burn. You can grow without running out.');
+      currentColor = '#4ade80';
+    } else {
+      els.runwayUnit.style.display = '';
+      els.runwayUnit.textContent = 'months';
+
+      const months = sim.runwayMonths;
+      let display;
+      if (!isFinite(months) || months > 36) display = '36+';
+      else if (months >= 12) display = Math.floor(months).toString();
+      else display = months.toFixed(1);
+      els.runwayNumber.textContent = display;
+
+      const m = isFinite(months) ? months : 999;
+      if (m >= 12) { setVerdict('green', 'Healthy — 12+ months of runway.'); currentColor = '#4ade80'; }
+      else if (m >= 6) { setVerdict('amber', 'Caution — start planning your next move.'); els.runwayNumber.classList.add('warn'); currentColor = '#fbbf24'; }
+      else { setVerdict('red', 'Critical — raise or cut burn now.'); els.runwayNumber.classList.add('crit'); currentColor = '#f87171'; }
+    }
+
+    lastBalances = sim.balances;
+    renderChart(lastBalances, currentColor);
+  }
+
+  // ============================================================
+  // Wire up
+  // ============================================================
+  els.cash.addEventListener('input',     () => handleMoneyInput(els.cash, 'cash'));
+  els.expenses.addEventListener('input', () => handleMoneyInput(els.expenses, 'expenses'));
+  els.revenue.addEventListener('input',  () => handleMoneyInput(els.revenue, 'revenue'));
+  els.growth.addEventListener('input',   () => handleGrowthInput(els.growth));
+
+  [els.cash, els.expenses, els.revenue].forEach(el => {
+    el.addEventListener('blur', () => {
+      const key = el.id;
+      if (isFinite(state[key])) el.value = formatMoneyWithCommas(state[key]);
+    });
+  });
+  // Select-all when a field gains focus so it can be overwritten immediately.
+  // Done synchronously (no timer) so it can never race with the first keystroke;
+  // the one-shot mouseup guard stops the click from collapsing the selection.
+  [els.cash, els.expenses, els.revenue, els.growth].forEach(el => {
+    let justFocused = false;
+    el.addEventListener('focus', () => { justFocused = true; el.select(); });
+    el.addEventListener('mouseup', (e) => {
+      if (justFocused) { e.preventDefault(); justFocused = false; }
+    });
+    el.addEventListener('blur', () => { justFocused = false; });
+  });
+
+  els.reset.addEventListener('click', () => {
+    Object.assign(state, SAMPLE);
+    syncInputsFromState();
+    saveState();
+    render();
+  });
+
+  els.clear.addEventListener('click', () => {
+    state.cash = state.expenses = state.revenue = state.growth = NaN;
+    els.cash.value = els.expenses.value = els.revenue.value = els.growth.value = '';
+    saveState();
+    render();
+    els.cash.focus();
+  });
+
+  // Currency dropdown events
+  els.curTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    curDropdownOpen ? closeCurDropdown() : openCurDropdown();
+  });
+  els.curSearch.addEventListener('input', () => {
+    curActiveIdx = 0;
+    renderCurList();
+  });
+  els.curSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (curActiveIdx < curFilteredCodes.length - 1) curActiveIdx++;
+      updateActiveRow();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (curActiveIdx > 0) curActiveIdx--;
+      updateActiveRow();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const code = curFilteredCodes[curActiveIdx];
+      if (code) selectCurrency(code);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCurDropdown();
+      els.curTrigger.focus();
+    }
+  });
+  // Close on outside click
+  document.addEventListener('mousedown', (e) => {
+    if (curDropdownOpen && !els.curDropdown.contains(e.target)) closeCurDropdown();
+  });
+  els.curTrigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      openCurDropdown();
+    }
+  });
+
+  els.chartWrap.addEventListener('mousemove', onChartMove);
+  els.chartWrap.addEventListener('mouseleave', onChartLeave);
+
+  window.addEventListener('resize', () => renderChart(lastBalances, currentColor));
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      els.cash.focus();
+    }
+  });
+
+  // ============================================================
+  // Init
+  // ============================================================
+  loadState();
+  applyCurrency(state.currency);
+  syncInputsFromState();
+  render();
+})();
+</script>
+</body>
+</html>
